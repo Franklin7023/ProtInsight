@@ -34,7 +34,7 @@ macOS 和 Linux 将 `npm.cmd` 写作 `npm`。打开 [本地工作台](http://127
 
 ### 使用 GitHub Release 镜像
 
-从 [GitHub Releases](https://github.com/Franklin7023/ProtInsight/releases) 获取 `protinsight-v0.1.0-linux-amd64.tar.gz` 和同名 `.sha256` 文件。镜像包含前端、FastAPI、ReportLab 字体、DSSP 与其所需的化学组分字典，目标平台为 Linux x86-64。 [wwPDB 数据使用政策](https://www.wwpdb.org/about/usage-policies)
+从 [ProtInsight v0.1.0](https://github.com/Franklin7023/ProtInsight/releases/tag/v0.1.0) 获取 `protinsight-v0.1.0-linux-amd64.tar.gz` 和同名 `.sha256` 文件。镜像包含前端、FastAPI、ReportLab 字体、DSSP 与其所需的化学组分字典，目标平台为 Linux x86-64。 [wwPDB 数据使用政策](https://www.wwpdb.org/about/usage-policies)
 
 ```sh
 sha256sum -c protinsight-v0.1.0-linux-amd64.tar.gz.sha256
