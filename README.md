@@ -44,7 +44,7 @@ docker run --name protinsight -d -p 127.0.0.1:8000:8000 -v protinsight-data:/dat
 
 打开 [应用](http://127.0.0.1:8000/) 和 [API 文档](http://127.0.0.1:8000/docs)。Windows PowerShell 可用 `Get-FileHash -Algorithm SHA256` 核对压缩包。需要从源码构建时，在项目根目录运行 `docker build -t protinsight:v0.1.0 .`。持久卷 `protinsight-data` 保存任务、SQLite 数据库及其分析产物，升级容器时继续挂载同一卷。容器进程使用 UID `10001`，采用宿主机目录挂载时需要给该 UID 写权限。
 
-GitHub Actions 在 Windows 与 Linux 运行后端测试，在 Linux 检查前端构建与依赖，然后启动容器进行冒烟测试。推送 `vX.Y.Z` 标签并通过验证后，工作流将压缩镜像和 SHA-256 文件上传到 GitHub Release。
+GitHub Actions 在 Windows 与 Linux 运行后端测试，在 Linux 检查前端构建与依赖，然后启动容器进行冒烟测试。推送 `vX.Y.Z` 标签，或将标题为 `release: vX.Y.Z` 的版本发布提交推送到 `main`，可请求创建 Release。版本需与前端包声明一致。全部检查通过后，工作流会将压缩镜像和 SHA-256 文件上传到 GitHub Release。
 
 ### 无 Docker 的同源运行
 

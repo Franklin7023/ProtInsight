@@ -21,18 +21,18 @@ def check(condition: bool, message: str) -> None:
 
 
 def verify(base: str) -> None:
-    def request(path, *, method="GET", body=None, content_type=None):
+    def request(path, *, method="GET", body=None, content_type=None, timeout=38):
         headers = {"Content-Type": content_type} if content_type else {}
-        with urlopen(Request(base + path, data=body, headers=headers, method=method), timeout=38) as response:
+        with urlopen(Request(base + path, data=body, headers=headers, method=method), timeout=timeout) as response:
             return response.read(), response.headers
 
     deadline = time.monotonic() + 60
     while True:
         try:
-            health, _ = request("/api/health")
+            health, _ = request("/api/health", timeout=2)
             check(json.loads(health)["status"] == "ok", "API health check failed")
             break
-        except URLError:
+        except (URLError, ConnectionError, TimeoutError):
             if time.monotonic() >= deadline:
                 raise
             time.sleep(1)

@@ -59,8 +59,28 @@ jobs:
     needs: [backend, frontend]
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      release_version: ${{ steps.version.outputs.tag }}
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - name: Determine the release version
+        id: version
+        env:
+          HEAD_MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          tag=''
+          title="${HEAD_MESSAGE%%$'\n'*}"
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            tag="$GITHUB_REF_NAME"
+          elif [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$title" =~ ^release:\ v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            tag="${title#release: }"
+          fi
+          if [[ -n "$tag" ]]; then
+            [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+            package_version="$(python3 -c 'import json; print(json.load(open("frontend/package.json"))["version"])')"
+            [[ "$tag" == "v$package_version" ]]
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
       - name: Build the release image
         run: docker build --tag protinsight:ci .
       - name: Verify the running app
@@ -71,17 +91,17 @@ jobs:
         if: failure()
         run: docker logs protinsight-smoke
       - name: Export the release image
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: steps.version.outputs.tag != ''
+        env:
+          RELEASE_VERSION: ${{ steps.version.outputs.tag }}
         run: |
-          tag="$GITHUB_REF_NAME"
-          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          image="protinsight:$tag"
-          archive="protinsight-$tag-linux-amd64.tar.gz"
+          image="protinsight:$RELEASE_VERSION"
+          archive="protinsight-$RELEASE_VERSION-linux-amd64.tar.gz"
           docker tag protinsight:ci "$image"
           docker save "$image" | gzip -n > "$archive"
           sha256sum "$archive" > "$archive.sha256"
       - name: Pass the image to the release job
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: steps.version.outputs.tag != ''
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
           name: protinsight-linux-amd64
@@ -92,7 +112,7 @@ jobs:
 
   publish:
     name: Publish a GitHub Release
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: needs.container.outputs.release_version != ''
     needs: container
     runs-on: ubuntu-latest
     permissions:
@@ -107,9 +127,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          RELEASE_VERSION: ${{ needs.container.outputs.release_version }}
         run: |
-          archive="protinsight-$GITHUB_REF_NAME-linux-amd64.tar.gz"
+          archive="protinsight-$RELEASE_VERSION-linux-amd64.tar.gz"
           sha256sum -c "$archive.sha256"
-          gh release create "$GITHUB_REF_NAME" "$archive" "$archive.sha256" --verify-tag \
-            --title "ProtInsight $GITHUB_REF_NAME" \
+          target=(--verify-tag)
+          if [[ "$GITHUB_REF" == refs/heads/main ]]; then
+            target=(--target "$GITHUB_SHA")
+          fi
+          gh release create "$RELEASE_VERSION" "$archive" "$archive.sha256" "${target[@]}" \
+            --title "ProtInsight $RELEASE_VERSION" \
             --notes 'Full-stack Linux/amd64 Docker image with React, FastAPI, SQLite and DSSP. See the repository deployment guide for loading the image and mounting persistent storage.'
