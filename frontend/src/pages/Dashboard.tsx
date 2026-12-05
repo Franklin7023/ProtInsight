@@ -1,7 +1,6 @@
 import { ArrowDown, ArrowUpRight, FlaskConical, Plus } from "lucide-react";
 import { useRef } from "react";
 import { Link } from "react-router";
-import ribbon from "../assets/protein-ribbon.webp";
 import { TaskForm } from "../components/TaskForm";
 import { TaskSummary } from "../components/TaskSummary";
 import { modules } from "../modules";
@@ -14,7 +13,6 @@ export function Dashboard() {
   return (
     <div className="dashboard">
       <section className="hero" aria-labelledby="dashboard-title">
-        <img className="hero-art" src={ribbon} alt="" width={1774} height={887} />
         <div className="hero-content">
           <h1 id="dashboard-title">蛋白质分析工作台</h1>
           <p>输入一条氨基酸序列，在六个模块间共享同一分析任务。</p>
@@ -28,7 +26,6 @@ export function Dashboard() {
             </a>
           </div>
         </div>
-        <span className="hero-caption">蛋白结构示意</span>
       </section>
 
       <div className="dashboard-grid">

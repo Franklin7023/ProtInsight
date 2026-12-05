@@ -1,10 +1,13 @@
 import {
-  Atom, ChevronRight, FlaskConical, Info, LayoutDashboard, Menu,
+  ChevronRight, FlaskConical, Info, LayoutDashboard, Menu,
   PanelLeftClose, PanelLeftOpen, Settings2, X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
+import ribbon from "../assets/protein-ribbon.webp";
+import { CubeBackdrop } from "./CubeBackdrop";
+import MetallicPaint from "./MetallicPaint";
 import { modules } from "../modules";
 import { taskDestination, useAnalysisTask } from "../task-context";
 
@@ -30,6 +33,7 @@ export function WorkspaceLayout({ collapsed, toggleSidebar }: LayoutProps) {
   const { pathname } = useLocation();
   const { connection } = useAnalysisTask();
   const drawerRef = useRef<HTMLDialogElement>(null);
+
   const [drawerOpen, setDrawerOpen] = useState(false);
   const CollapseIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
   const collapseLabel = collapsed ? "展开侧栏" : "收起侧栏";
@@ -94,6 +98,20 @@ export function WorkspaceLayout({ collapsed, toggleSidebar }: LayoutProps) {
       </dialog>
 
       <div className="workspace">
+        <CubeBackdrop />
+        <div className="protein-backdrop" aria-hidden="true">
+          <svg className="protein-filter" width="0" height="0" focusable="false">
+            <filter id="protein-remove-dark-background" colorInterpolationFilters="sRGB">
+              <feColorMatrix type="matrix" values="
+                1 0 0 0 0
+                0 1 0 0 0
+                0 0 1 0 0
+                0.15 1.2 1.35 0 -0.21
+              " />
+            </filter>
+          </svg>
+          <img src={ribbon} alt="" width={1774} height={887} />
+        </div>
         <header className="workspace-header">
           <div className="workspace-trail">
             <button className="icon-button mobile-menu-button" type="button"
@@ -152,8 +170,49 @@ function SidebarContent({ compact, toggle, onNavigate }: {
       <div className="brand-row">
         <Link className="brand" to={taskDestination("/", taskId)} onClick={onNavigate}
           aria-label="ProtInsight 首页" title={compact ? "ProtInsight 首页" : undefined}>
-          <span className="brand-icon"><Atom size={23} aria-hidden="true" /></span>
-          <span className="brand-name">ProtInsight</span>
+          <span className="brand-name" role="img" aria-label="ProtInsight">
+            <span className="fuzzy-text-accessible">ProtInsight</span>
+            <MetallicPaint
+              text="ProtInsight"
+              imageSrc={undefined}
+              fontFamily={'"Segoe UI", "Microsoft YaHei UI", sans-serif'}
+              fontWeight={760}
+              color="#ffffff"
+              density={2}
+              softness={0.3}
+              dispersion={0.32}
+              distortion={0.075}
+              edgeBend={0.72}
+              angle={48}
+              speed={0.38}
+              scale={0.92}
+              mouseTilt={0.24}
+              intro
+              dpr={undefined}
+              className="brand-metallic-paint"
+              style={undefined}
+            />
+            <MetallicPaint
+              text="P"
+              imageSrc={undefined}
+              fontFamily={'"Segoe UI", "Microsoft YaHei UI", sans-serif'}
+              fontWeight={760}
+              color="#ffffff"
+              density={2}
+              softness={0.3}
+              dispersion={0.32}
+              distortion={0.075}
+              edgeBend={0.72}
+              angle={48}
+              speed={0.38}
+              scale={0.92}
+              mouseTilt={0.24}
+              intro
+              dpr={undefined}
+              className="brand-initial-paint"
+              style={undefined}
+            />
+          </span>
         </Link>
         {toggle}
       </div>

@@ -12,6 +12,8 @@
 !frontend/vite.config.ts
 !frontend/src/
 !frontend/src/**
+!frontend/public/
+!frontend/public/react-bits-license.md
 !Dockerfile
 !LICENSE
 **/__pycache__/

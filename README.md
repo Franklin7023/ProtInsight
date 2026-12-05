@@ -4,9 +4,22 @@ An open-source bioinformatics platform for protein sequence analysis, functional
 
 ProtInsight 以一个蛋白质分析任务为中心，让序列、功能注释、三维结构、综合报告、二级结构和亚细胞定位各自拥有独立的入口。当前版本提供 Dashboard、序列分析、参考数据库功能注释、交互式三维结构分析、二级结构分析、亚细胞定位分析及综合报告导出。任务和分析产物保存在 SQLite 中。
 
+## 界面预览
+
+工作台各页面共享交互方块网格和固定在右上方的蛋白丝带背景。蛋白丝带每 60 秒逆时针旋转一圈，半透明卡片让背景透出。桌面侧栏展开时显示金属质感的 ProtInsight 字标，收起时显示同款首字母 P。
+
+![ProtInsight Dashboard，展开侧栏](docs/screenshots/dashboard.png)
+
+<details>
+<summary>查看收起侧栏的界面</summary>
+
+![ProtInsight Dashboard，收起侧栏](docs/screenshots/dashboard-collapsed.png)
+
+</details>
+
 ## 本地启动
 
-需要 Python 3.12+、uv、Node.js 24+ 和 npm。以下命令从仓库根目录开始，在两个终端分别执行。三维查看需要支持 WebGL 的浏览器。
+需要 Python 3.12+、uv、Node.js 24+ 和 npm。Windows 用户可以双击 [start.bat](start.bat) 安装所需依赖并打开工作台，也可从仓库根目录在两个终端分别运行以下命令。三维查看需要支持 WebGL 的浏览器。
 
 **终端 1 · API**
 
@@ -199,9 +212,12 @@ npm.cmd run build
 
 生产冒烟测试使用从隔离数据库启动的实例，验证同源路由、资产缓存、序列分析、参考预测、DSSP 及原始文件和报告下载。在项目根目录对测试实例运行 `python scripts/smoke.py http://127.0.0.1:8000`。PDB 测试样本为 AlphaFold DB 的人血红蛋白 α 链 `AF-P69905-F1` v6，Gzip 压缩后保留原始字节。 [AlphaFold DB 条目](https://alphafold.ebi.ac.uk/entry/P69905) · [数据使用条款](https://alphafold.ebi.ac.uk/assets/License-Disclaimer.pdf) · [AlphaFold 方法论文](https://doi.org/10.1038/s41586-021-03819-2)
 
-## Dashboard 示意图
+## 工作台视觉来源
 
-`frontend/src/assets/protein-ribbon.webp` 由内置 ImageGen 生成并转换为 WebP。它是一张原创蛋白质概念插图，供 Dashboard 展示。
+`frontend/src/assets/protein-ribbon.webp` 由内置 ImageGen 生成并转换为 WebP，是共享工作台背景中的蛋白质概念插图。三维结构分析页的结构数据来源见[三维结构](#三维结构)。
+
+- 方块网格交互受 Can Tastemel 为 Lambda 首页设计的效果启发。 [Can Tastemel](https://cantastemel.com/)
+- 金属字标改编自 React Bits 的 MetallicPaint，随 ProtInsight 应用分发。构建后的应用在 `/react-bits-license.md` 提供该组件的许可。 [React Bits MetallicPaint](https://reactbits.dev/animations/metallic-paint) · [React Bits 许可副本](frontend/public/react-bits-license.md)
 
 ## 许可证
 
