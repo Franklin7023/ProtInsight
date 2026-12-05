@@ -1,0 +1,64 @@
+{
+  "accession": "Q8N2Z9",
+  "sequence_sha256": "338172777473ce287b6668ea874276747e5d243d9fca5aee87decf5dc17974ef",
+  "protein": "Centromere protein S",
+  "organism": "Homo sapiens",
+  "model": "DeepLoc 2.1",
+  "source_record": "TCONS_00000245",
+  "source_url": "https://github.com/bioc/IsoformSwitchAnalyzeR/blob/af9cce8b847cd416b6ed4fece548aeea41bcd589/inst/extdata/deeploc21.csv",
+  "scores": [
+    {
+      "compartment": "cytoplasm",
+      "probability": 0.3472000062465668,
+      "predicted": false
+    },
+    {
+      "compartment": "nucleus",
+      "probability": 0.9370999932289124,
+      "predicted": true
+    },
+    {
+      "compartment": "extracellular",
+      "probability": 0.01549999974668026,
+      "predicted": false
+    },
+    {
+      "compartment": "cell_membrane",
+      "probability": 0.018699999898672104,
+      "predicted": false
+    },
+    {
+      "compartment": "mitochondrion",
+      "probability": 0.07530000060796738,
+      "predicted": false
+    },
+    {
+      "compartment": "plastid",
+      "probability": 0.005100000184029341,
+      "predicted": false
+    },
+    {
+      "compartment": "endoplasmic_reticulum",
+      "probability": 0.04830000177025795,
+      "predicted": false
+    },
+    {
+      "compartment": "lysosome_vacuole",
+      "probability": 0.0333000011742115,
+      "predicted": false
+    },
+    {
+      "compartment": "golgi",
+      "probability": 0.0333000011742115,
+      "predicted": false
+    },
+    {
+      "compartment": "peroxisome",
+      "probability": 0.0003000000142492354,
+      "predicted": false
+    }
+  ],
+  "membrane_types": [
+    "Soluble"
+  ]
+}

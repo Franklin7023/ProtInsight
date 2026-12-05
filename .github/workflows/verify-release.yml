@@ -1,0 +1,115 @@
+name: Verify and release
+
+on:
+  push:
+    branches: [main, 'codex/**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend · ${{ matrix.os }} / Python ${{ matrix.python }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python: '3.13'
+          - os: windows-latest
+            python: '3.12'
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - uses: astral-sh/setup-uv@681c641aba71e4a1c380be3ab5e12ad51f415867 # v7.1.6
+        with:
+          version: '0.11.16'
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: uv sync --locked --python ${{ matrix.python }}
+      - run: uv run --locked --python ${{ matrix.python }} python -m unittest discover -s tests -v
+      - if: runner.os == 'Linux'
+        run: uv audit --locked --no-dev --preview-features audit --python-version 3.13 --python-platform linux
+
+  frontend:
+    name: Frontend build and dependency audit
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npm run build
+
+  container:
+    name: Build and test the full-stack container
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - name: Build the release image
+        run: docker build --tag protinsight:ci .
+      - name: Verify the running app
+        run: |
+          docker run -d --name protinsight-smoke -p 127.0.0.1:8000:8000 protinsight:ci
+          python3 scripts/smoke.py http://127.0.0.1:8000
+      - name: Show container logs on failure
+        if: failure()
+        run: docker logs protinsight-smoke
+      - name: Export the release image
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          tag="$GITHUB_REF_NAME"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          image="protinsight:$tag"
+          archive="protinsight-$tag-linux-amd64.tar.gz"
+          docker tag protinsight:ci "$image"
+          docker save "$image" | gzip -n > "$archive"
+          sha256sum "$archive" > "$archive.sha256"
+      - name: Pass the image to the release job
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: protinsight-linux-amd64
+          path: protinsight-*.tar.gz*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  publish:
+    name: Publish a GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: container
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@70fc10c6e5e1ce46ad2ea6f2b72d43f7d47b13c3 # v8.0.0
+        with:
+          name: protinsight-linux-amd64
+          path: release
+      - name: Verify and publish the archive
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          archive="protinsight-$GITHUB_REF_NAME-linux-amd64.tar.gz"
+          sha256sum -c "$archive.sha256"
+          gh release create "$GITHUB_REF_NAME" "$archive" "$archive.sha256" --verify-tag \
+            --title "ProtInsight $GITHUB_REF_NAME" \
+            --notes 'Full-stack Linux/amd64 Docker image with React, FastAPI, SQLite and DSSP. See the repository deployment guide for loading the image and mounting persistent storage.'

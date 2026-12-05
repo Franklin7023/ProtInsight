@@ -1,0 +1,64 @@
+{
+  "accession": "P0CK97",
+  "sequence_sha256": "45c7a28751fa41f6f5ffc1ab8d6b937e48eec54a1db5c9263123c5b7237dfd3c",
+  "protein": "Solute carrier family 35 member E2A",
+  "organism": "Homo sapiens",
+  "model": "DeepLoc 2.1",
+  "source_record": "TCONS_00003962",
+  "source_url": "https://github.com/bioc/IsoformSwitchAnalyzeR/blob/af9cce8b847cd416b6ed4fece548aeea41bcd589/inst/extdata/deeploc21.csv",
+  "scores": [
+    {
+      "compartment": "cytoplasm",
+      "probability": 0.03790000081062317,
+      "predicted": false
+    },
+    {
+      "compartment": "nucleus",
+      "probability": 0.24619999527931213,
+      "predicted": false
+    },
+    {
+      "compartment": "extracellular",
+      "probability": 0.01759999990463257,
+      "predicted": false
+    },
+    {
+      "compartment": "cell_membrane",
+      "probability": 0.2757999897003174,
+      "predicted": false
+    },
+    {
+      "compartment": "mitochondrion",
+      "probability": 0.21950000524520874,
+      "predicted": false
+    },
+    {
+      "compartment": "plastid",
+      "probability": 0.01600000075995922,
+      "predicted": false
+    },
+    {
+      "compartment": "endoplasmic_reticulum",
+      "probability": 0.6349999904632568,
+      "predicted": true
+    },
+    {
+      "compartment": "lysosome_vacuole",
+      "probability": 0.32440000772476196,
+      "predicted": false
+    },
+    {
+      "compartment": "golgi",
+      "probability": 0.907800018787384,
+      "predicted": true
+    },
+    {
+      "compartment": "peroxisome",
+      "probability": 0.06509999930858612,
+      "predicted": false
+    }
+  ],
+  "membrane_types": [
+    "Transmembrane"
+  ]
+}
