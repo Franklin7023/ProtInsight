@@ -8,6 +8,9 @@ RUN npm run build
 
 FROM ghcr.io/astral-sh/uv:0.11.16 AS uv
 
+FROM scratch AS chemical-components
+ADD https://files.wwpdb.org/pub/pdb/data/monomers/components.cif.gz /components.cif.gz
+
 FROM python:3.13-slim-trixie AS runtime
 LABEL org.opencontainers.image.source="https://github.com/Franklin7023/ProtInsight"
 ENV PYTHONUNBUFFERED=1 \
@@ -26,6 +29,10 @@ RUN --mount=type=cache,target=/var/lib/apt/lists \
     && groupadd --gid 10001 protinsight \
     && useradd --uid 10001 --gid protinsight --no-create-home protinsight \
     && install -d -o protinsight -g protinsight /data
+
+# Debian's libcifpp package includes the schemas but needs the CCD to read PDB coordinates.
+RUN --mount=from=chemical-components,source=/components.cif.gz,target=/tmp/components.cif.gz \
+    gzip -dc /tmp/components.cif.gz > /usr/share/libcifpp/components.cif
 
 WORKDIR /app/backend
 COPY backend/pyproject.toml backend/uv.lock ./

@@ -65,7 +65,10 @@ def verify(base: str) -> None:
     uploaded, _ = request(f"{task}/structures/upload", method="POST", content_type=f"multipart/form-data; boundary={boundary}",
                           body=multipart)
     artifact = json.loads(uploaded)["id"]
-    dssp_bytes, _ = request(f"{task}/secondary-structure/dssp/{artifact}", method="POST")
+    try:
+        dssp_bytes, _ = request(f"{task}/secondary-structure/dssp/{artifact}", method="POST")
+    except HTTPError as exc:
+        raise RuntimeError(f"DSSP request failed ({exc.code}): {exc.read(1024).decode(errors='replace')}") from exc
     dssp = json.loads(dssp_bytes)
     check(dssp["source"] == "dssp" and sum(bool(row["state"]) for row in dssp["residues"]) == len(sequence),
           "DSSP did not classify the complete public reference structure")
